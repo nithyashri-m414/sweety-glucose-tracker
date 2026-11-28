@@ -1,6 +1,6 @@
 const express = require("express");
-
 const authRoutes = require("./routes/authRoutes");
+const authMiddleware = require("./middleware/authMiddleware");
 
 const app = express();
 
@@ -14,6 +14,13 @@ app.get("/", (req, res) => {
     message: "Welcome to Sweety Blood Glucose Tracker API",
     status: "Server is running",
   });
+});
+
+app.get("/api/auth/profile", authMiddleware, (req, res) => {
+    res.status(200).json({
+        message: "Access granted!",
+        user: req.user
+    });
 });
 
 const PORT = 5000;
