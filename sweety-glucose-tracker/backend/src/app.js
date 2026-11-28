@@ -1,0 +1,18 @@
+const express = require("express");
+
+const app = express();
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Welcome to Sweety Blood Glucose Tracker API",
+    status: "Server is running",
+  });
+});
+
+const PORT = 5000;
+
+app.listen(PORT, () => {
+  console.log(`Sweety server running on port ${PORT}`);
+});
