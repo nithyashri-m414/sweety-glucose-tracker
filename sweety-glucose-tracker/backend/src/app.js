@@ -1,12 +1,14 @@
 const express = require("express");
 const authRoutes = require("./routes/authRoutes");
 const authMiddleware = require("./middleware/authMiddleware");
+const readingRoutes = require("./routes/readingRoutes");
 
 const app = express();
 
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/readings", readingRoutes);
 
 
 app.get("/", (req, res) => {
