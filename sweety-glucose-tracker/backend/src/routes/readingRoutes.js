@@ -2,9 +2,16 @@ const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
-const { addReading } = require("../controllers/readingController");
+const { addReading, getReadings,updateReading } = require("../controllers/readingController");
 
 // Add a new glucose reading
 router.post("/", authMiddleware, addReading);
+
+// Get all glucose readings for the logged-in user
+router.get("/", authMiddleware, getReadings);
+
+//Update the readingds
+router.put("/:id", authMiddleware, updateReading);
+
 
 module.exports = router;
