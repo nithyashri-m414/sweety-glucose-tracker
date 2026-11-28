@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
-const { addReading, getReadings,updateReading } = require("../controllers/readingController");
+const { addReading, getReadings, updateReading, deleteReading } = require("../controllers/readingController");
 
 // Add a new glucose reading
 router.post("/", authMiddleware, addReading);
@@ -13,5 +13,7 @@ router.get("/", authMiddleware, getReadings);
 //Update the readingds
 router.put("/:id", authMiddleware, updateReading);
 
+// Delete a glucose reading by ID
+router.delete("/:id", authMiddleware, deleteReading);
 
 module.exports = router;

@@ -239,4 +239,36 @@ const updateReading = async (req, res) => {
     }
 };
 
-module.exports = { addReading, getReadings, updateReading };
+const deleteReading = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.userId;
+
+        const result = await pool.query(
+            `DELETE FROM readings
+             WHERE id = $1 AND user_id = $2
+             RETURNING *`,
+            [id, userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "Reading not found."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Glucose reading deleted successfully.",
+            reading: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("Delete reading error:", error.message);
+
+        return res.status(500).json({
+            message: "Internal server error."
+        });
+    }
+};
+
+module.exports = { addReading, getReadings, updateReading, deleteReading };
