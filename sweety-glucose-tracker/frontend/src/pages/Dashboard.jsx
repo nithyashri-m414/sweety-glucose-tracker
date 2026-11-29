@@ -4,12 +4,15 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import AddReading from "../components/AddReading";
 import "../styles/Dashboard.css";
+import ReadingTable from "../components/ReadingTable";
+import EditReading from "../components/EditReading.jsx";
 
 function Dashboard() {
     const navigate = useNavigate();
 
     const [readings, setReadings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedReading, setSelectedReading] = useState(null);
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
 
@@ -62,6 +65,37 @@ function Dashboard() {
             values.length
         ).toFixed(1)
         : null;
+
+
+
+    const handleEdit = (reading) => {
+        setSelectedReading(reading);
+    };
+
+    const handleUpdateComplete = async () => {
+        setSelectedReading(null);
+        await fetchReadings();
+    };
+
+    const handleDelete = async (id) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this reading?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await api.delete(`/readings/${id}`);
+            await fetchReadings();
+            alert("Reading deleted successfully!");
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Unable to delete reading."
+            );
+        }
+    };
+
 
     // Logout
     const handleLogout = () => {
@@ -122,43 +156,25 @@ function Dashboard() {
 
                 </div>
 
-                {/* Add Reading Form */}
-                <AddReading onReadingAdded={fetchReadings} />
+
+                {/* Add or Edit Reading Form */}
+                {selectedReading ? (
+                    <EditReading
+                        reading={selectedReading}
+                        onUpdated={handleUpdateComplete}
+                        onCancel={() => setSelectedReading(null)}
+                    />
+                ) : (
+                    <AddReading onReadingAdded={fetchReadings} />
+                )}
 
                 {/* Today's Readings Table */}
-                <section className="readings-section">
+                <ReadingTable
+                    readings={todayReadings}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                />
 
-                    <h2>Today's Glucose Readings</h2>
-
-                    {todayReadings.length === 0 ? (
-                        <p>No readings recorded today. Add your first reading!</p>
-                    ) : (
-
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Time Slot</th>
-                                    <th>Glucose Value</th>
-                                    <th>Date</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {todayReadings.map((reading) => (
-                                    <tr key={reading.id}>
-                                        <td>{reading.time_slot}</td>
-                                        <td>{reading.glucose_value} mg/dL</td>
-                                        <td>
-                                            {String(reading.reading_date).slice(0, 10)}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-
-                    )}
-
-                </section>
 
             </main>
         </div>
