@@ -201,6 +201,38 @@ const updateReading = async (req, res) => {
             });
         }
 
+        // Check whether reading belongs to the logged-in user
+        const existingReading = await pool.query(
+            `SELECT id, reading_date
+     FROM readings
+     WHERE id = $1 AND user_id = $2`,
+            [id, userId]
+        );
+
+        if (existingReading.rows.length === 0) {
+            return res.status(404).json({
+                message: "Reading not found."
+            });
+        }
+
+        // Check daily reading limit when changing the date
+        const existingDate = String(existingReading.rows[0].reading_date).slice(0, 10);
+
+        if (reading_date !== existingDate) {
+            const countResult = await pool.query(
+                `SELECT COUNT(*)
+         FROM readings
+         WHERE user_id = $1 AND reading_date = $2`,
+                [userId, reading_date]
+            );
+
+            if (Number(countResult.rows[0].count) >= 4) {
+                return res.status(400).json({
+                    message: "Maximum 4 readings allowed per day."
+                });
+            }
+        }
+
         // Update only the logged-in user's reading
         const result = await pool.query(
             `UPDATE readings
