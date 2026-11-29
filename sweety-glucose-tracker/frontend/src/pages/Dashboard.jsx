@@ -6,6 +6,7 @@ import AddReading from "../components/AddReading";
 import "../styles/Dashboard.css";
 import ReadingTable from "../components/ReadingTable";
 import EditReading from "../components/EditReading.jsx";
+import Reports from "../components/Reports";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -174,6 +175,9 @@ function Dashboard() {
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                 />
+
+                {/* Glucose Reports */}
+                <Reports />
 
 
             </main>
