@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
     return (
@@ -14,10 +15,7 @@ function App() {
 
                 <Route path="/login" element={<Login />} />
 
-                <Route
-                    path="/dashboard"
-                    element={<h1>Welcome to Sweety Dashboard!</h1>}
-                />
+                <Route path="/dashboard" element={<Dashboard />} />
 
                 <Route path="*" element={<Navigate to="/signup" />} />
             </Routes>
