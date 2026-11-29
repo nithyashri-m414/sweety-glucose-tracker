@@ -1,0 +1,76 @@
+
+.add-reading-card {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #e8eee9;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    max-width: 650px;
+    margin: 30px 0;
+}
+
+.add-reading-card h2 {
+    color: #263b32;
+    font-size: 21px;
+    margin: 0 0 25px;
+}
+
+.add-reading-card .form-group {
+    margin-bottom: 20px;
+}
+
+.add-reading-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #34483d;
+}
+
+.add-reading-card input,
+.add-reading-card select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.add-reading-card input:focus,
+.add-reading-card select:focus {
+    border-color: #368b65;
+    box-shadow: 0 0 0 3px rgba(54, 139, 101, 0.1);
+}
+
+.add-reading-button {
+    width: 100%;
+    padding: 14px;
+    background: #368b65;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-reading-button:hover {
+    background: #286f50;
+}
+
+.add-reading-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.form-error {
+    color: #d93025;
+    font-size: 13px;
+}
+
+.form-success {
+    color: #287a59;
+    font-size: 13px;
+}

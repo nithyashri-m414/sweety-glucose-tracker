@@ -116,14 +116,21 @@ const getReadings = async (req, res) => {
         const userId = req.user.userId;
 
         // Fetch only this user's readings
+
         const result = await pool.query(
-            `SELECT id, reading_date, time_slot, glucose_value,
-                    created_at, updated_at
-             FROM readings
-             WHERE user_id = $1
-             ORDER BY reading_date DESC, created_at DESC`,
+            `SELECT
+        id,
+        TO_CHAR(reading_date, 'YYYY-MM-DD') AS reading_date,
+        time_slot,
+        glucose_value,
+        created_at,
+        updated_at
+     FROM readings
+     WHERE user_id = $1
+     ORDER BY reading_date DESC, created_at DESC`,
             [userId]
         );
+
 
         return res.status(200).json({
             message: "Glucose readings fetched successfully.",
