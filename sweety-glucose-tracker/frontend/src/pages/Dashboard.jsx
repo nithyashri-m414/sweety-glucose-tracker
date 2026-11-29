@@ -2,11 +2,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+
 import AddReading from "../components/AddReading";
-import "../styles/Dashboard.css";
 import ReadingTable from "../components/ReadingTable";
 import EditReading from "../components/EditReading.jsx";
 import Reports from "../components/Reports";
+import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
+import SummaryCard from "../components/SummaryCard";
+
+import "../styles/Dashboard.css";
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -17,7 +22,6 @@ function Dashboard() {
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-    // Fetch readings from backend
     const fetchReadings = useCallback(async () => {
         try {
             const response = await api.get("/readings");
@@ -38,7 +42,6 @@ function Dashboard() {
         fetchReadings();
     }, [fetchReadings, navigate]);
 
-    // Get today's date
     const currentDate = new Date();
 
     const today = [
@@ -47,7 +50,6 @@ function Dashboard() {
         String(currentDate.getDate()).padStart(2, "0")
     ].join("-");
 
-    // Filter today's readings
     const todayReadings = readings.filter(
         (reading) =>
             String(reading.reading_date).slice(0, 10) === today
@@ -66,8 +68,6 @@ function Dashboard() {
             values.length
         ).toFixed(1)
         : null;
-
-
 
     const handleEdit = (reading) => {
         setSelectedReading(reading);
@@ -97,14 +97,6 @@ function Dashboard() {
         }
     };
 
-
-    // Logout
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/login");
-    };
-
     if (loading) {
         return <p>Loading dashboard...</p>;
     }
@@ -112,75 +104,64 @@ function Dashboard() {
     return (
         <div className="dashboard-container">
 
-            <header className="dashboard-header">
-                <div>
-                    <h2>Sweety ♥</h2>
-                    <p>Blood Glucose Tracker</p>
-                </div>
+            <Navbar />
 
-                <button onClick={handleLogout}>
-                    Logout
-                </button>
-            </header>
+            <div className="dashboard-layout">
 
-            <main className="dashboard-content">
+                <Sidebar />
 
-                <h1>Welcome, {user.name || "User"}!</h1>
+                <main className="dashboard-content">
 
-                <p>Here's your glucose summary for today.</p>
+                    <h1>Welcome, {user.name || "User"}!</h1>
 
-                {/* Summary Cards */}
-                <div className="summary-grid">
+                    <p>Here's your glucose summary for today.</p>
 
-                    <div className="summary-card">
-                        <h3>Today's Readings</h3>
-                        <h2>{todayReadings.length}</h2>
+                    <div className="summary-grid">
+
+                        <SummaryCard
+                            title="Today's Readings"
+                            value={todayReadings.length}
+                            unit="readings"
+                        />
+
+                        <SummaryCard
+                            title="Highest"
+                            value={highest}
+                        />
+
+                        <SummaryCard
+                            title="Lowest"
+                            value={lowest}
+                        />
+
+                        <SummaryCard
+                            title="Average"
+                            value={average}
+                        />
+
                     </div>
 
-                    <div className="summary-card">
-                        <h3>Highest</h3>
-                        <h2>{highest ?? "--"}</h2>
-                        <span>mg/dL</span>
-                    </div>
+                    {selectedReading ? (
+                        <EditReading
+                            reading={selectedReading}
+                            onUpdated={handleUpdateComplete}
+                            onCancel={() => setSelectedReading(null)}
+                        />
+                    ) : (
+                        <AddReading onReadingAdded={fetchReadings} />
+                    )}
 
-                    <div className="summary-card">
-                        <h3>Lowest</h3>
-                        <h2>{lowest ?? "--"}</h2>
-                        <span>mg/dL</span>
-                    </div>
-
-                    <div className="summary-card">
-                        <h3>Average</h3>
-                        <h2>{average ?? "--"}</h2>
-                        <span>mg/dL</span>
-                    </div>
-
-                </div>
-
-
-                {/* Add or Edit Reading Form */}
-                {selectedReading ? (
-                    <EditReading
-                        reading={selectedReading}
-                        onUpdated={handleUpdateComplete}
-                        onCancel={() => setSelectedReading(null)}
+                    <ReadingTable
+                        readings={todayReadings}
+                        onEdit={handleEdit}
+                        onDelete={handleDelete}
                     />
-                ) : (
-                    <AddReading onReadingAdded={fetchReadings} />
-                )}
 
-                {/* Today's Readings Table */}
-                <ReadingTable
-                    readings={todayReadings}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                />
+                    <Reports />
 
-                {/* Glucose Reports */}
-                <Reports />
+                </main>
 
-
-            </main>
+            </div>
         </div>
     );
 }

@@ -47,7 +47,7 @@ function Reports() {
   };
 
   return (
-    <section className="reports-section">
+    <section className="reports-section" id="reports-section">
       <h2>Glucose Reports</h2>
 
       <div className="report-controls">
