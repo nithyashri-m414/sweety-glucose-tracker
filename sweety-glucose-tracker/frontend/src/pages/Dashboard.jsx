@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
@@ -15,31 +15,20 @@ import "../styles/Dashboard.css";
 
 function Dashboard() {
     const navigate = useNavigate();
+    const readingsRef = useRef(null);
 
     const [readings, setReadings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedReading, setSelectedReading] = useState(null);
-
-    const [currentPage, setCurrentPage] = useState(1);
-
-    const [pagination, setPagination] = useState({
-        currentPage: 1,
-        limit: 20,
-        totalRecords: 0,
-        totalPages: 0
-    });
+    const [highlightedReadingId, setHighlightedReadingId] = useState(null);
+    const [recentUpdate, setRecentUpdate] = useState(null);
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-    const fetchReadings = useCallback(async (page = 1) => {
+    const fetchReadings = useCallback(async () => {
         try {
-            const response = await api.get(
-                `/readings?page=${page}&limit=20`
-            );
-
+            const response = await api.get("/readings?page=1&limit=20");
             setReadings(response.data.readings);
-            setPagination(response.data.pagination);
-            setCurrentPage(page);
         } catch (error) {
             console.error("Failed to fetch readings:", error);
         } finally {
@@ -83,20 +72,77 @@ function Dashboard() {
         ).toFixed(1)
         : null;
 
-    const handlePageChange = (page) => {
-        if (page < 1 || page > pagination.totalPages) return;
+    // Scroll to today's readings table
+    const scrollToReadings = () => {
+        setHighlightedReadingId(null);
 
-        fetchReadings(page);
+        readingsRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    };
+
+    // Find and highlight a particular reading
+    const highlightReading = (type) => {
+        if (!todayReadings.length) return;
+
+        let targetReading;
+
+        if (type === "highest") {
+            targetReading = todayReadings.reduce((a, b) =>
+                Number(a.glucose_value) >= Number(b.glucose_value) ? a : b
+            );
+        }
+
+        if (type === "lowest") {
+            targetReading = todayReadings.reduce((a, b) =>
+                Number(a.glucose_value) <= Number(b.glucose_value) ? a : b
+            );
+        }
+
+        if (type === "average") {
+            const avg = Number(average);
+
+            targetReading = todayReadings.reduce((a, b) =>
+                Math.abs(Number(a.glucose_value) - avg) <=
+                Math.abs(Number(b.glucose_value) - avg) ? a : b
+            );
+        }
+
+        if (targetReading) {
+            setHighlightedReadingId(targetReading.id);
+
+            readingsRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            setTimeout(() => {
+                document
+                    .getElementById(`reading-${targetReading.id}`)
+                    ?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+            }, 400);
+        }
     };
 
     const handleEdit = (reading) => {
         setSelectedReading(reading);
     };
 
-    const handleUpdateComplete = async () => {
-        setSelectedReading(null);
-        await fetchReadings();
-    };
+    const handleUpdateComplete = async (updateInfo) => {
+    setSelectedReading(null);
+
+    await fetchReadings();
+
+    setRecentUpdate(updateInfo);
+
+    setTimeout(() => {
+        setRecentUpdate(null);
+    }, 5000);
+};
 
     const handleDelete = async (id) => {
         const confirmed = window.confirm(
@@ -107,6 +153,7 @@ function Dashboard() {
 
         try {
             await api.delete(`/readings/${id}`);
+            setHighlightedReadingId(null);
             await fetchReadings();
             alert("Reading deleted successfully!");
         } catch (error) {
@@ -123,16 +170,12 @@ function Dashboard() {
 
     return (
         <div className="dashboard-container">
-
             <Navbar />
 
             <div className="dashboard-layout">
-
                 <Sidebar />
 
                 <main className="dashboard-content">
-
-
                     <div className="dashboard-welcome">
                         <span className="welcome-tag">
                             <span className="welcome"></span>
@@ -148,30 +191,31 @@ function Dashboard() {
                         </p>
                     </div>
 
-
                     <div className="summary-grid">
-
                         <SummaryCard
                             title="Today's Readings"
                             value={todayReadings.length}
                             unit="readings"
+                            onClick={scrollToReadings}
                         />
 
                         <SummaryCard
                             title="Highest"
                             value={highest}
+                            onClick={() => highlightReading("highest")}
                         />
 
                         <SummaryCard
                             title="Lowest"
                             value={lowest}
+                            onClick={() => highlightReading("lowest")}
                         />
 
                         <SummaryCard
                             title="Average"
                             value={average}
+                            onClick={() => highlightReading("average")}
                         />
-
                     </div>
 
                     {selectedReading ? (
@@ -184,16 +228,18 @@ function Dashboard() {
                         <AddReading onReadingAdded={fetchReadings} />
                     )}
 
-                    <ReadingTable
-                        readings={todayReadings}
-                        onEdit={handleEdit}
-                        onDelete={handleDelete}
-                    />
+                    <div ref={readingsRef} id="today-readings">
+                        <ReadingTable
+                            readings={todayReadings}
+                            onEdit={handleEdit}
+                            onDelete={handleDelete}
+                            highlightedReadingId={highlightedReadingId}
+                            recentUpdate={recentUpdate}
+                        />
+                    </div>
 
                     <Reports />
-
                 </main>
-
             </div>
         </div>
     );

@@ -1,11 +1,13 @@
 
 import { useState } from "react";
+import { Search, Filter, X } from "lucide-react";
 import api from "../services/api";
 import "../styles/Reports.css";
 
 function Reports() {
   const getToday = () => {
     const today = new Date();
+
     return [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, "0"),
@@ -19,11 +21,20 @@ function Reports() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Search and filter states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState("all");
+  const [selectedRange, setSelectedRange] = useState("all");
+
   const fetchReport = async (type, page = 1) => {
     setLoading(true);
     setError("");
     setReport(null);
     setReportType(type);
+
+    setSearchTerm("");
+    setSelectedSlot("all");
+    setSelectedRange("all");
 
     try {
       let response;
@@ -56,6 +67,50 @@ function Reports() {
     fetchReport(reportType, page);
   };
 
+  // Search and filter currently loaded report readings
+  const filteredReadings = (report?.readings || []).filter((reading) => {
+    const readingDate = String(
+      reading.reading_date || report?.date || ""
+    ).slice(0, 10);
+
+    const glucoseValue = Number(reading.glucose_value);
+    const slot = reading.time_slot?.toLowerCase() || "";
+    const search = searchTerm.trim().toLowerCase();
+
+    const matchesSearch =
+      readingDate.includes(search) ||
+      String(reading.glucose_value).includes(search);
+
+    const matchesSlot =
+      selectedSlot === "all" ||
+      slot === selectedSlot.toLowerCase();
+
+    let matchesRange = true;
+
+    if (selectedRange === "low") {
+      matchesRange = glucoseValue >= 40 && glucoseValue < 100;
+    } else if (selectedRange === "normal") {
+      matchesRange = glucoseValue >= 100 && glucoseValue < 140;
+    } else if (selectedRange === "high") {
+      matchesRange = glucoseValue >= 140 && glucoseValue < 200;
+    } else if (selectedRange === "very-high") {
+      matchesRange = glucoseValue >= 200;
+    }
+
+    return matchesSearch && matchesSlot && matchesRange;
+  });
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedSlot("all");
+    setSelectedRange("all");
+  };
+
+  const hasActiveFilters =
+    searchTerm !== "" ||
+    selectedSlot !== "all" ||
+    selectedRange !== "all";
+
   return (
     <section className="reports-section" id="reports-section">
       <h2>Glucose Reports</h2>
@@ -70,15 +125,24 @@ function Reports() {
           onChange={(e) => setDate(e.target.value)}
         />
 
-        <button onClick={() => fetchReport("daily")} disabled={!date || loading}>
+        <button
+          onClick={() => fetchReport("daily")}
+          disabled={!date || loading}
+        >
           Daily Report
         </button>
 
-        <button onClick={() => fetchReport("monthly")} disabled={loading}>
+        <button
+          onClick={() => fetchReport("monthly")}
+          disabled={loading}
+        >
           This Month
         </button>
 
-        <button onClick={() => fetchReport("previous")} disabled={loading}>
+        <button
+          onClick={() => fetchReport("previous")}
+          disabled={loading}
+        >
           Previous Month
         </button>
       </div>
@@ -118,8 +182,68 @@ function Reports() {
             </div>
           </div>
 
-          {report.readings.length === 0 ? (
-            <p>No readings available for this report.</p>
+          {/* Search and Filters */}
+          <div className="report-filters">
+            <h3>
+              <Filter size={19} />
+              Search & Filters
+            </h3>
+
+            <div className="report-filter-grid">
+              <div className="report-search-box">
+                <Search size={19} />
+
+                <input
+                  type="text"
+                  placeholder="Search by date or glucose value..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+
+              <select
+                value={selectedSlot}
+                onChange={(e) => setSelectedSlot(e.target.value)}
+              >
+                <option value="all">All Time Slots</option>
+                <option value="Morning fasting">Morning fasting</option>
+                <option value="After breakfast">After breakfast</option>
+                <option value="After lunch">After lunch</option>
+                <option value="After dinner">After dinner</option>
+              </select>
+
+              <select
+                value={selectedRange}
+                onChange={(e) => setSelectedRange(e.target.value)}
+              >
+                <option value="all">All Glucose Values</option>
+                <option value="low">40–99 mg/dL</option>
+                <option value="normal">100–139 mg/dL</option>
+                <option value="high">140–199 mg/dL</option>
+                <option value="very-high">200+ mg/dL</option>
+              </select>
+
+              {hasActiveFilters && (
+                <button
+                  className="clear-filters-btn"
+                  onClick={clearFilters}
+                >
+                  <X size={16} />
+                  Clear Filters
+                </button>
+              )}
+            </div>
+
+            <p className="filter-result-count">
+              Showing {filteredReadings.length} of{" "}
+              {report.readings.length} readings on this page
+            </p>
+          </div>
+
+          {filteredReadings.length === 0 ? (
+            <p className="no-report-results">
+              No matching readings found. Try changing your search or filters.
+            </p>
           ) : (
             <div className="report-table-wrapper">
               <table>
@@ -132,12 +256,16 @@ function Reports() {
                 </thead>
 
                 <tbody>
-                  {report.readings.map((reading) => (
+                  {filteredReadings.map((reading) => (
                     <tr key={reading.id}>
                       <td>
-                        {String(reading.reading_date || report.date).slice(0, 10)}
+                        {String(
+                          reading.reading_date || report.date
+                        ).slice(0, 10)}
                       </td>
+
                       <td>{reading.time_slot}</td>
+
                       <td>{reading.glucose_value} mg/dL</td>
                     </tr>
                   ))}
@@ -154,7 +282,9 @@ function Reports() {
                   onClick={() =>
                     handlePageChange(report.pagination.currentPage - 1)
                   }
-                  disabled={loading || report.pagination.currentPage === 1}
+                  disabled={
+                    loading || report.pagination.currentPage === 1
+                  }
                 >
                   Previous
                 </button>
@@ -170,7 +300,8 @@ function Reports() {
                   }
                   disabled={
                     loading ||
-                    report.pagination.currentPage === report.pagination.totalPages
+                    report.pagination.currentPage ===
+                      report.pagination.totalPages
                   }
                 >
                   Next

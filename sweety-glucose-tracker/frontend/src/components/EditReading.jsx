@@ -4,10 +4,15 @@ import api from "../services/api";
 import "../styles/AddReading.css";
 
 function EditReading({ reading, onUpdated, onCancel }) {
-    const [formData, setFormData] = useState({
+    const originalData = {
         reading_date: String(reading.reading_date).slice(0, 10),
         time_slot: reading.time_slot,
-        glucose_value: reading.glucose_value,
+        glucose_value: Number(reading.glucose_value),
+    };
+
+    const [formData, setFormData] = useState({
+        ...originalData,
+        glucose_value: String(originalData.glucose_value),
     });
 
     const [error, setError] = useState("");
@@ -34,16 +39,39 @@ function EditReading({ reading, onUpdated, onCancel }) {
         event.preventDefault();
         setError("");
 
+        const updatedData = {
+            reading_date: formData.reading_date,
+            time_slot: formData.time_slot,
+            glucose_value: Number(formData.glucose_value),
+        };
+
+        // Identify exactly which fields have changed
+        const changes = {};
+
+        Object.keys(updatedData).forEach((field) => {
+            if (updatedData[field] !== originalData[field]) {
+                changes[field] = {
+                    oldValue: originalData[field],
+                    newValue: updatedData[field],
+                };
+            }
+        });
+
+        if (Object.keys(changes).length === 0) {
+            setError("No changes detected. Please update a field.");
+            return;
+        }
+
         try {
             setLoading(true);
 
-            await api.put(`/readings/${reading.id}`, {
-                reading_date: formData.reading_date,
-                time_slot: formData.time_slot,
-                glucose_value: Number(formData.glucose_value),
-            });
+            await api.put(`/readings/${reading.id}`, updatedData);
 
-            onUpdated();
+            // Send changed field details to Dashboard
+            onUpdated({
+                readingId: reading.id,
+                changes,
+            });
 
         } catch (error) {
             setError(

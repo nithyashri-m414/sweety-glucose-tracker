@@ -9,7 +9,7 @@ import {
 
 import "../styles/SummaryCard.css";
 
-function SummaryCard({ title, value, unit = "mg/dL" }) {
+function SummaryCard({ title, value, unit = "mg/dL", onClick }) {
 
     const cardDetails = {
         "Today's Readings": {
@@ -42,8 +42,26 @@ function SummaryCard({ title, value, unit = "mg/dL" }) {
 
     const Icon = details.icon;
 
+    const isClickable =
+        typeof onClick === "function" &&
+        (title === "Today's Readings" || value !== null && value !== undefined);
+
     return (
-        <div className={`summary-card summary-${details.color}`}>
+        <div
+            className={`summary-card summary-${details.color} ${
+                isClickable ? "summary-card-clickable" : ""
+            }`}
+            onClick={isClickable ? onClick : undefined}
+            onKeyDown={(event) => {
+                if (isClickable && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    onClick();
+                }
+            }}
+            role={isClickable ? "button" : undefined}
+            tabIndex={isClickable ? 0 : undefined}
+            aria-label={isClickable ? `View ${title}` : undefined}
+        >
             <div className="summary-card-top">
                 <div className="summary-icon">
                     <Icon size={22} />
@@ -63,6 +81,12 @@ function SummaryCard({ title, value, unit = "mg/dL" }) {
                 </div>
 
                 <p>{details.description}</p>
+
+                {isClickable && (
+                    <span className="summary-click-hint">
+                        Click to view →
+                    </span>
+                )}
             </div>
         </div>
     );

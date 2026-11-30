@@ -126,3 +126,28 @@
         font-size: 22px;
     }
 }
+
+
+.summary-card-clickable {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.summary-card-clickable:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.summary-card-clickable:focus-visible {
+    outline: 3px solid #16a34a;
+    outline-offset: 4px;
+}
+
+.summary-click-hint {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
