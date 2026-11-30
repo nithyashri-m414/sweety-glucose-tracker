@@ -74,3 +74,85 @@
     color: #287a59;
     font-size: 13px;
 }
+
+/* Centered Add Reading Card */
+.add-reading-card {
+    width: 100%;
+    max-width: 700px;
+    margin: 35px auto;
+    padding: 38px 40px;
+    background: linear-gradient(145deg, #ffffff, #f7fcf8);
+    border: 1px solid #e3eee7;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(39, 134, 93, 0.09);
+    box-sizing: border-box;
+}
+
+.add-reading-card h2 {
+    text-align: center;
+    color: #246b4d;
+    font-size: 25px;
+    font-weight: 750;
+    margin-bottom: 32px;
+}
+
+.add-reading-card .form-group {
+    margin-bottom: 24px;
+}
+
+.add-reading-card label {
+    display: block;
+    text-align: left;
+    color: #344b3e;
+    font-weight: 650;
+    margin-bottom: 10px;
+}
+
+.add-reading-card input,
+.add-reading-card select {
+    width: 100%;
+    padding: 15px 16px;
+    border: 1px solid #dce9e0;
+    border-radius: 11px;
+    background: #fbfdfb;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: 0.2s ease;
+}
+
+.add-reading-card input:focus,
+.add-reading-card select:focus {
+    outline: none;
+    border-color: #31966a;
+    box-shadow: 0 0 0 3px rgba(49, 150, 106, 0.12);
+}
+
+.add-reading-card .add-reading-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #31966a, #247b55);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.add-reading-card .add-reading-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(39, 134, 93, 0.2);
+}
+
+.add-reading-card .add-reading-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .add-reading-card {
+        padding: 25px 18px;
+        margin: 20px auto;
+    }
+}

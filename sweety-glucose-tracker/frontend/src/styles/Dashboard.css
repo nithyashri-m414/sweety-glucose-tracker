@@ -400,3 +400,65 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+
+.dashboard-welcome {
+    text-align: center;
+    margin: 12px 0 34px;
+}
+
+.welcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px;
+    margin-bottom: 15px;
+    border-radius: 30px;
+    background: #e8f5ed;
+    color: #27865d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.welcome-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #31966a;
+}
+
+.dashboard-welcome h1 {
+    margin: 0 0 12px;
+    color: #203b2e;
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+}
+
+.dashboard-welcome h1 span {
+    color: #27865d;
+}
+
+.dashboard-welcome p {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 20px;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #77877d;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    box-shadow: 0 3px 12px rgba(39, 134, 93, 0.05);
+}
+
+@media (max-width: 600px) {
+    .dashboard-welcome h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-welcome p {
+        font-size: 13px;
+    }
+}
+

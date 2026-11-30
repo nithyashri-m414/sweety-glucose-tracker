@@ -130,3 +130,118 @@
   }
 }
 
+
+/* Modern Reports Table */
+.report-table-wrapper {
+    width: 100%;
+    margin-top: 28px;
+    overflow-x: auto;
+    border: 1px solid #e5eee8;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(39, 134, 93, 0.06);
+}
+
+.report-table-wrapper table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 520px;
+}
+
+.report-table-wrapper thead {
+    background: #edf7f0;
+}
+
+.report-table-wrapper th {
+    padding: 18px 22px;
+    color: #286b4d;
+    font-size: 13px;
+    font-weight: 750;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid #e1ece4;
+}
+
+.report-table-wrapper td {
+    padding: 17px 22px;
+    color: #43574b;
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 1px solid #edf2ee;
+}
+
+.report-table-wrapper tbody tr {
+    transition: background 0.2s ease;
+}
+
+.report-table-wrapper tbody tr:hover {
+    background: #f4faf6;
+}
+
+.report-table-wrapper tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+.report-table-wrapper td:last-child {
+    color: #21845a;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.report-table-wrapper th:first-child,
+.report-table-wrapper td:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+@media (max-width: 600px) {
+    .report-table-wrapper th,
+    .report-table-wrapper td {
+        padding: 13px 14px;
+        font-size: 13px;
+    }
+}
+
+
+.report-table-wrapper {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.report-table-wrapper table {
+    width: 100%;
+    min-width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.report-table-wrapper th,
+.report-table-wrapper td {
+    width: 33.33%;
+    box-sizing: border-box;
+    padding: 18px 24px;
+    text-align: left;
+}
+
+.report-table-wrapper th {
+    white-space: nowrap;
+}
+
+.report-table-wrapper td:last-child {
+    white-space: nowrap;
+}
+
+/* Responsive table */
+@media (max-width: 600px) {
+    .report-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .report-table-wrapper table {
+        min-width: 520px;
+    }
+}
+

@@ -132,9 +132,22 @@ function Dashboard() {
 
                 <main className="dashboard-content">
 
-                    <h1>Welcome, {user.name || "User"}!</h1>
 
-                    <p>Here's your glucose summary for today.</p>
+                    <div className="dashboard-welcome">
+                        <span className="welcome-tag">
+                            <span className="welcome"></span>
+                            YOUR HEALTH DASHBOARD
+                        </span>
+
+                        <h1>
+                            Welcome, <span>{user.name || "User"}</span> !
+                        </h1>
+
+                        <p>
+                            Here's your glucose summary for today.
+                        </p>
+                    </div>
+
 
                     <div className="summary-grid">
 
