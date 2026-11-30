@@ -19,7 +19,7 @@ function Reports() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchReport = async (type) => {
+  const fetchReport = async (type, page = 1) => {
     setLoading(true);
     setError("");
     setReport(null);
@@ -29,11 +29,17 @@ function Reports() {
       let response;
 
       if (type === "daily") {
-        response = await api.get(`/reports/daily?date=${date}`);
+        response = await api.get(
+          `/reports/daily?date=${date}&page=1&limit=20`
+        );
       } else if (type === "monthly") {
-        response = await api.get("/reports/monthly");
+        response = await api.get(
+          `/reports/monthly?page=${page}&limit=20`
+        );
       } else {
-        response = await api.get("/reports/previous-month");
+        response = await api.get(
+          `/reports/previous-month?page=${page}&limit=20`
+        );
       }
 
       setReport(response.data.report);
@@ -44,6 +50,10 @@ function Reports() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handlePageChange = (page) => {
+    fetchReport(reportType, page);
   };
 
   return (
@@ -60,30 +70,20 @@ function Reports() {
           onChange={(e) => setDate(e.target.value)}
         />
 
-        <button
-          onClick={() => fetchReport("daily")}
-          disabled={!date || loading}
-        >
+        <button onClick={() => fetchReport("daily")} disabled={!date || loading}>
           Daily Report
         </button>
 
-        <button
-          onClick={() => fetchReport("monthly")}
-          disabled={loading}
-        >
+        <button onClick={() => fetchReport("monthly")} disabled={loading}>
           This Month
         </button>
 
-        <button
-          onClick={() => fetchReport("previous")}
-          disabled={loading}
-        >
+        <button onClick={() => fetchReport("previous")} disabled={loading}>
           Previous Month
         </button>
       </div>
 
       {loading && <p>Loading report...</p>}
-
       {error && <p className="report-error">{error}</p>}
 
       {report && (
@@ -145,6 +145,38 @@ function Reports() {
               </table>
             </div>
           )}
+
+          {reportType !== "daily" &&
+            report.pagination &&
+            report.pagination.totalPages > 1 && (
+              <div className="report-pagination">
+                <button
+                  onClick={() =>
+                    handlePageChange(report.pagination.currentPage - 1)
+                  }
+                  disabled={loading || report.pagination.currentPage === 1}
+                >
+                  Previous
+                </button>
+
+                <span>
+                  Page {report.pagination.currentPage} of{" "}
+                  {report.pagination.totalPages}
+                </span>
+
+                <button
+                  onClick={() =>
+                    handlePageChange(report.pagination.currentPage + 1)
+                  }
+                  disabled={
+                    loading ||
+                    report.pagination.currentPage === report.pagination.totalPages
+                  }
+                >
+                  Next
+                </button>
+              </div>
+            )}
         </div>
       )}
     </section>

@@ -20,12 +20,26 @@ function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [selectedReading, setSelectedReading] = useState(null);
 
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        limit: 20,
+        totalRecords: 0,
+        totalPages: 0
+    });
+
     const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-    const fetchReadings = useCallback(async () => {
+    const fetchReadings = useCallback(async (page = 1) => {
         try {
-            const response = await api.get("/readings");
+            const response = await api.get(
+                `/readings?page=${page}&limit=20`
+            );
+
             setReadings(response.data.readings);
+            setPagination(response.data.pagination);
+            setCurrentPage(page);
         } catch (error) {
             console.error("Failed to fetch readings:", error);
         } finally {
@@ -68,6 +82,12 @@ function Dashboard() {
             values.length
         ).toFixed(1)
         : null;
+
+    const handlePageChange = (page) => {
+        if (page < 1 || page > pagination.totalPages) return;
+
+        fetchReadings(page);
+    };
 
     const handleEdit = (reading) => {
         setSelectedReading(reading);

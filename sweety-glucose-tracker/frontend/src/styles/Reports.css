@@ -91,3 +91,42 @@
         align-items: stretch;
     }
 }
+
+
+.report-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 10px 5px;
+}
+
+.report-pagination button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #368b69;
+  color: white;
+  cursor: pointer;
+}
+
+.report-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.report-pagination span {
+  font-weight: 600;
+  color: #34443b;
+}
+
+@media (max-width: 480px) {
+  .report-pagination {
+    gap: 10px;
+  }
+
+  .report-pagination button {
+    padding: 9px 12px;
+  }
+}
+

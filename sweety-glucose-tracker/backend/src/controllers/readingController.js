@@ -110,42 +110,63 @@ const addReading = async (req, res) => {
     }
 };
 
+
 const getReadings = async (req, res) => {
     try {
-        // Get logged-in user's ID from JWT
         const userId = req.user.userId;
 
-        // Fetch only this user's readings
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(
+            100,
+            Math.max(1, parseInt(req.query.limit, 10) || 20)
+        );
 
-        const result = await pool.query(
-            `SELECT
-        id,
-        TO_CHAR(reading_date, 'YYYY-MM-DD') AS reading_date,
-        time_slot,
-        glucose_value,
-        created_at,
-        updated_at
-     FROM readings
-     WHERE user_id = $1
-     ORDER BY reading_date DESC, created_at DESC`,
+        const offset = (page - 1) * limit;
+
+        const countResult = await pool.query(
+            `SELECT COUNT(*) AS total
+             FROM readings
+             WHERE user_id = $1`,
             [userId]
         );
 
+        const total = Number(countResult.rows[0].total);
 
-        return res.status(200).json({
-            message: "Glucose readings fetched successfully.",
-            count: result.rows.length,
-            readings: result.rows
+        const result = await pool.query(
+            `SELECT
+                id,
+                TO_CHAR(reading_date, 'YYYY-MM-DD') AS reading_date,
+                time_slot,
+                glucose_value,
+                created_at,
+                updated_at
+             FROM readings
+             WHERE user_id = $1
+             ORDER BY reading_date DESC, created_at DESC
+             LIMIT $2 OFFSET $3`,
+            [userId, limit, offset]
+        );
+
+        res.status(200).json({
+            message: "Readings fetched successfully",
+            readings: result.rows,
+            pagination: {
+                currentPage: page,
+                limit,
+                totalRecords: total,
+                totalPages: Math.ceil(total / limit)
+            }
         });
 
     } catch (error) {
-        console.error("Get readings error:", error.message);
+        console.error("Get readings error:", error);
 
-        return res.status(500).json({
-            message: "Internal server error."
+        res.status(500).json({
+            message: "Unable to fetch readings."
         });
     }
 };
+
 
 const updateReading = async (req, res) => {
     try {
