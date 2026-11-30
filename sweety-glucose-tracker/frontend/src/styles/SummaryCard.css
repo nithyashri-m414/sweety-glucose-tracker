@@ -1,0 +1,128 @@
+
+.summary-card {
+    position: relative;
+    min-width: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e8eee9;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(35, 65, 48, 0.05);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(35, 65, 48, 0.09);
+}
+
+.summary-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+}
+
+.summary-indicator {
+    opacity: 0.55;
+}
+
+.summary-card-info h3 {
+    color: #68776e;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.summary-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.summary-value h2 {
+    font-size: 27px;
+    color: #253b2e;
+    margin: 0;
+    font-weight: 700;
+}
+
+.summary-value span {
+    font-size: 12px;
+    color: #839087;
+}
+
+.summary-card-info p {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #89958e;
+}
+
+/* Blue card */
+.summary-blue .summary-icon {
+    background: #e8f1ff;
+    color: #3978ce;
+}
+
+.summary-blue .summary-indicator {
+    color: #3978ce;
+}
+
+/* Red card */
+.summary-red .summary-icon {
+    background: #fff0ed;
+    color: #e16b54;
+}
+
+.summary-red .summary-indicator {
+    color: #e16b54;
+}
+
+/* Green card */
+.summary-green .summary-icon {
+    background: #e8f7ee;
+    color: #319765;
+}
+
+.summary-green .summary-indicator {
+    color: #319765;
+}
+
+/* Purple card */
+.summary-purple .summary-icon {
+    background: #f1eaff;
+    color: #8963c7;
+}
+
+.summary-purple .summary-indicator {
+    color: #8963c7;
+}
+
+@media (max-width: 700px) {
+    .summary-card {
+        padding: 15px;
+    }
+
+    .summary-card-top {
+        margin-bottom: 15px;
+    }
+
+    .summary-icon {
+        width: 39px;
+        height: 39px;
+    }
+
+    .summary-value h2 {
+        font-size: 22px;
+    }
+}

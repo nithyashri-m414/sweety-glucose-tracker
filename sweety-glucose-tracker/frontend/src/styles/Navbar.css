@@ -1,51 +1,137 @@
 
 .navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 35px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5ebe7;
-}
-
-.navbar-brand,
-.navbar-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+    width: 100%;
+    min-height: 82px;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border-bottom: 1px solid #e9efeb;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 10;
 }
 
 .navbar-brand {
-  color: #368b69;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.navbar-brand h2 {
-  margin: 0;
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f6ee;
+    color: #27865d;
+    border-radius: 15px;
 }
 
-.navbar-user span {
-  font-weight: 600;
-  color: #34443b;
+.brand-text h2 {
+    margin: 0;
+    color: #244735;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
 }
 
-.navbar-user button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 8px;
-  background: #368b69;
-  color: white;
-  cursor: pointer;
+.brand-text h2 span {
+    color: #36a477;
 }
 
-@media (max-width: 600px) {
-  .navbar {
-    padding: 15px;
-  }
+.brand-text p {
+    margin: 2px 0 0;
+    color: #8a9990;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
 
-  .navbar-user span {
-    display: none;
-  }
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8f6ee;
+    color: #27865d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.welcome-label {
+    color: #89968e;
+    font-size: 11px;
+}
+
+.user-info strong {
+    color: #30473a;
+    font-size: 14px;
+}
+
+.logout-button {
+    width: 42px;
+    height: 42px;
+    margin-left: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f0dddd;
+    border-radius: 12px;
+    background: #fff4f3;
+    color: #d45b54;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #d45b54;
+    color: white;
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 12px 14px;
+        min-height: 70px;
+    }
+
+    .brand-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand-text h2 {
+        font-size: 21px;
+    }
+
+    .user-info {
+        display: none;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .logout-button {
+        width: 38px;
+        height: 38px;
+        margin-left: 3px;
+    }
 }
